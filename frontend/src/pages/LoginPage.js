@@ -12,13 +12,11 @@ import { toast } from 'sonner';
 const LoginPage = () => {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { login, verify2FA } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const [step, setStep] = useState('login');
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    code: ''
+    password: ''
   });
   const [loading, setLoading] = useState(false);
 
@@ -26,23 +24,7 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await login(formData.email, formData.password);
-      if (response.requires_2fa) {
-        setStep('2fa');
-        toast.success(t('auth.2fa_sent'));
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.detail || t('common.error'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify2FA = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      await verify2FA(formData.email, formData.code);
+      await login(formData.email, formData.password);
       toast.success(t('common.success'));
       navigate('/dashboard');
     } catch (error) {
@@ -60,77 +42,44 @@ const LoginPage = () => {
             {t('auth.login')}
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mt-2">
-            {step === 'login'
-              ? language === 'ar'
-                ? 'قم بتسجيل الدخول إلى حسابك'
-                : 'Sign in to your account'
-              : language === 'ar'
-              ? 'أدخل رمز التحقق'
-              : 'Enter verification code'}
+            {language === 'ar' ? 'قم بتسجيل الدخول إلى حسابك' : 'Sign in to your account'}
           </p>
         </div>
 
-        {step === 'login' ? (
-          <form onSubmit={handleLogin} className="space-y-6" data-testid="login-form">
-            <div>
-              <Label htmlFor="email">{t('auth.email')}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-                data-testid="email-input"
-                className="mt-1 bg-transparent border-gray-300 focus:border-qatar-maroon"
-              />
-            </div>
-            <div>
-              <Label htmlFor="password">{t('auth.password')}</Label>
-              <Input
-                id="password"
-                type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required
-                data-testid="password-input"
-                className="mt-1 bg-transparent border-gray-300 focus:border-qatar-maroon"
-              />
-            </div>
-            <Button
-              type="submit"
-              disabled={loading}
-              data-testid="login-submit-btn"
-              className="w-full bg-qatar-maroon hover:bg-qatar-maroon-dark text-white shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              {loading ? t('common.loading') : t('auth.login')}
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerify2FA} className="space-y-6" data-testid="2fa-form">
-            <div>
-              <Label htmlFor="code">{t('auth.2fa_code')}</Label>
-              <Input
-                id="code"
-                type="text"
-                value={formData.code}
-                onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                required
-                data-testid="2fa-code-input"
-                placeholder="000000"
-                maxLength={6}
-                className="mt-1 bg-transparent border-gray-300 focus:border-qatar-maroon text-center text-2xl tracking-widest"
-              />
-            </div>
-            <Button
-              type="submit"
-              disabled={loading}
-              data-testid="2fa-submit-btn"
-              className="w-full bg-qatar-maroon hover:bg-qatar-maroon-dark text-white shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              {loading ? t('common.loading') : t('auth.verify_2fa')}
-            </Button>
-          </form>
-        )}
+        <form onSubmit={handleLogin} className="space-y-6" data-testid="login-form">
+          <div>
+            <Label htmlFor="email">{t('auth.email')}</Label>
+            <Input
+              id="email"
+              type="email"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
+              data-testid="email-input"
+              className="mt-1 bg-transparent border-gray-300 focus:border-qatar-maroon"
+            />
+          </div>
+          <div>
+            <Label htmlFor="password">{t('auth.password')}</Label>
+            <Input
+              id="password"
+              type="password"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              required
+              data-testid="password-input"
+              className="mt-1 bg-transparent border-gray-300 focus:border-qatar-maroon"
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            data-testid="login-submit-btn"
+            className="w-full bg-qatar-maroon hover:bg-qatar-maroon-dark text-white shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+            {loading ? t('common.loading') : t('auth.login')}
+          </Button>
+        </form>
 
         <div className="mt-6 text-center">
           <p className="text-gray-600 dark:text-gray-400">
