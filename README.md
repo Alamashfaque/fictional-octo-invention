@@ -50,6 +50,17 @@ A comprehensive web portal for the Gulf Youth Challenge - Data Challenge initiat
 - Submission review and assignment
 - Reporting and data export
 
+#### 7a. **Advanced Analytics Dashboard** ⭐ NEW
+- **Overview Statistics**: Real-time metrics on users, submissions, and performance
+- **Timeline Analysis**: Submission trends over last 30 days with area charts
+- **Geographic Insights**: Country-wise participation with stacked bar charts  
+- **Performance Metrics**: Evaluation scores, top performers with leaderboard
+- **Engagement Analytics**: User demographics and activity patterns
+- **7 Analytics Endpoints**: Comprehensive data aggregation
+- **Beautiful Visualizations**: 10+ chart types (Pie, Bar, Line, Area) using Recharts
+- **Bilingual Charts**: All labels in Arabic and English
+- **Admin-Only Access**: Secure role-based analytics dashboard
+
 #### 8. **Content Management System (CMS)**
 - Create and manage pages, news, and FAQs
 - Bilingual content support
