@@ -1,0 +1,131 @@
+{
+  "project_name": "Gulf Youth Challenge - Data Challenge",
+  "design_philosophy": {
+    "name": "Heritage Intelligence",
+    "concept": "A fusion of Qatar's deep cultural roots (Al Adaam Maroon, Dune Sand) with the electric, precision-focused aesthetic of Artificial Intelligence. The design shifts from a prestigious, trustworthy Light Mode for public pages to a high-focus, immersive Dark Mode for the data challenge dashboards.",
+    "core_principles": [
+      "Bilingual First: Design for RTL (Arabic) as the default, then mirror for LTR. Typography must feel balanced in both.",
+      "Data as Art: Use abstract geometric networks (nodes/edges) that resemble both neural networks and traditional Islamic geometry.",
+      "Prestige & Precision: High-end government branding meets hackathon energy. No clutter, just focus."
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "english_heading": "Space Grotesk, sans-serif",
+      "english_body": "IBM Plex Sans, sans-serif",
+      "arabic_heading": "Cairo, sans-serif",
+      "arabic_body": "IBM Plex Sans Arabic, sans-serif"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-6xl font-bold tracking-tight",
+      "h2": "text-3xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium",
+      "body_lg": "text-lg md:text-xl leading-relaxed",
+      "body_base": "text-base leading-relaxed",
+      "caption": "text-sm text-muted-foreground"
+    },
+    "instructions": "Use 'Space Grotesk' for English headings to give a tech feel. Use 'Cairo' for Arabic headings for a modern geometric look. Body text should be 'IBM Plex Sans' in both languages for perfect harmony."
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "name": "Al Adaam (Qatar Maroon)",
+        "hex": "#8A1538",
+        "tailwind": "bg-[#8A1538] text-white hover:bg-[#6d102b]"
+      },
+      "secondary": {
+        "name": "Dune (Sand)",
+        "hex": "#A29475",
+        "tailwind": "bg-[#A29475] text-white"
+      },
+      "accent_ai": {
+        "name": "Neural Purple",
+        "hex": "#8067a4",
+        "tailwind": "text-[#8067a4] border-[#8067a4]"
+      },
+      "accent_data": {
+        "name": "Data Cyan",
+        "hex": "#00D4FF",
+        "tailwind": "text-[#00D4FF]"
+      },
+      "background": {
+        "light": "#F9FAFB",
+        "dark": "#0A0A0A"
+      },
+      "surface": {
+        "light": "#FFFFFF",
+        "dark": "#121212"
+      }
+    },
+    "usage_rules": [
+      "Use Al Adaam (#8A1538) for primary CTAs and key brand moments.",
+      "Use Dune (#A29475) for secondary buttons and subtle backgrounds.",
+      "Use Neural Purple (#8067a4) for AI-related accents, gradients, and active states in the dashboard.",
+      "NEVER use gradients for text. Keep text high-contrast.",
+      "Dark mode backgrounds should be #0A0A0A (Obsidian), not pure black."
+    ]
+  },
+  "layout": {
+    "spacing_system": "Generous. Use p-8 to p-12 for section padding. Use gap-6 to gap-8 for grids.",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "rtl_strategy": "Use logical properties: 'ms-' (margin-start), 'me-' (margin-end), 'ps-' (padding-start), 'pe-' (padding-end) instead of left/right. Ensure 'dir=rtl' is set on the html tag when Arabic is active.",
+    "grid_system": "Bento Grid. Avoid equal-width columns. Use col-span-2 vs col-span-1 to create visual interest."
+  },
+  "components": {
+    "buttons": {
+      "style": "Sharp corners or slightly rounded (rounded-md). No pill shapes for this government project.",
+      "variants": {
+        "primary": "bg-[#8A1538] text-white hover:bg-[#6d102b] shadow-lg hover:shadow-xl transition-all duration-300",
+        "secondary": "bg-transparent border-2 border-[#8A1538] text-[#8A1538] hover:bg-[#8A1538] hover:text-white transition-all duration-300",
+        "ghost": "text-[#8A1538] hover:bg-[#8A1538]/10"
+      }
+    },
+    "cards": {
+      "style": "Glassmorphism lite. Light mode: bg-white/80 backdrop-blur-md border border-gray-200. Dark mode: bg-[#121212]/80 backdrop-blur-md border border-white/10.",
+      "hover": "hover:-translate-y-1 hover:shadow-xl transition-transform duration-300"
+    },
+    "inputs": {
+      "style": "bg-transparent border border-gray-300 dark:border-gray-700 focus:border-[#8A1538] focus:ring-1 focus:ring-[#8A1538] rounded-md h-12"
+    }
+  },
+  "visual_assets": {
+    "images": [
+      {
+        "category": "Hero/Youth",
+        "url": "https://images.pexels.com/photos/5561913/pexels-photo-5561913.jpeg",
+        "alt": "Diverse youth collaborating on laptops",
+        "usage": "Landing page hero section, About page"
+      },
+      {
+        "category": "Data/Abstract",
+        "url": "https://images.pexels.com/photos/17485706/pexels-photo-17485706.png",
+        "alt": "Abstract geometric data network",
+        "usage": "Section backgrounds, Dashboard empty states"
+      },
+      {
+        "category": "Location/Doha",
+        "url": "https://images.pexels.com/photos/31583097/pexels-photo-31583097.jpeg",
+        "alt": "Modern Doha Skyline",
+        "usage": "Footer background, Contact page"
+      }
+    ],
+    "icons": "Use Lucide React. For specific AI/Data concepts, use Phosphor Icons (Duotone) if available, otherwise stick to Lucide for consistency."
+  },
+  "motion": {
+    "page_transition": "Opacity fade + slight y-axis slide (10px).",
+    "micro_interactions": "Buttons scale down slightly (0.98) on click. Links have a growing underline effect.",
+    "scroll_effects": "Use 'framer-motion' for scroll-triggered fade-ins. Stagger children in lists."
+  },
+  "accessibility": {
+    "contrast": "Ensure text on Maroon (#8A1538) is always White. Ensure text on Sand (#A29475) is White or Dark Grey depending on size.",
+    "focus_states": "Visible focus rings in Purple (#8067a4) for accessibility."
+  },
+  "universal_guidelines": [
+    "DO NOT use gradients for text.",
+    "DO NOT use 'Inter' font. Use the specified font stack.",
+    "ALWAYS support RTL. Test layouts by flipping 'dir' attribute.",
+    "Use 'data-testid' on all interactive elements.",
+    "Dark mode is NOT just inverted colors. It is a specific 'Data Mode' with darker backgrounds and neon accents."
+  ],
+  "instructions_to_main_agent": "You are building a high-prestige government portal. It must feel expensive and intelligent. Start by setting up the font stack and the color variables in tailwind.config.js. Then build the Layout wrapper that handles RTL/LTR toggling. Use the provided images for the landing page. For the dashboard, switch to a denser, data-heavy layout."
+}
