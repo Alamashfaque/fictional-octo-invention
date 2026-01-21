@@ -81,9 +81,19 @@ const DashboardPage = () => {
           <h1 className={`text-3xl font-bold ${language === 'ar' ? 'font-cairo' : 'font-space'}`} data-testid="dashboard-title">
             {t('dashboard.welcome')}, {user.full_name}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            {language === 'ar' ? `الدور: ${user.role}` : `Role: ${user.role}`}
-          </p>
+          <div className="flex items-center justify-between mt-2">
+            <p className="text-gray-600 dark:text-gray-400">
+              {language === 'ar' ? `الدور: ${user.role}` : `Role: ${user.role}`}
+            </p>
+            {user.role === 'admin' && (
+              <Link to="/analytics">
+                <Button className="bg-neural-purple hover:bg-neural-purple/80 text-white" data-testid="analytics-btn">
+                  <BarChart3 className="w-4 h-4 me-2" />
+                  {language === 'ar' ? 'التحليلات المتقدمة' : 'Advanced Analytics'}
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
 
         {user.role === 'admin' && stats && (
