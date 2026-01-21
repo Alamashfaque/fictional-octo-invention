@@ -685,6 +685,279 @@ async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
     }
 
 
+@api_router.get("/analytics/overview")
+async def get_analytics_overview(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # User statistics
+    total_users = await db.users.count_documents({})
+    active_users = await db.users.count_documents({"is_active": True})
+    users_by_role = await db.users.aggregate([
+        {"$group": {"_id": "$role", "count": {"$sum": 1}}}
+    ]).to_list(100)
+    
+    # Submission statistics
+    total_submissions = await db.submissions.count_documents({})
+    submissions_by_status = await db.submissions.aggregate([
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+    ]).to_list(100)
+    
+    # Recent activity (last 30 days)
+    from datetime import timedelta
+    thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    recent_users = await db.users.count_documents({"created_at": {"$gte": thirty_days_ago}})
+    recent_submissions = await db.submissions.count_documents({"created_at": {"$gte": thirty_days_ago}})
+    
+    return {
+        "users": {
+            "total": total_users,
+            "active": active_users,
+            "by_role": users_by_role,
+            "recent_30_days": recent_users
+        },
+        "submissions": {
+            "total": total_submissions,
+            "by_status": submissions_by_status,
+            "recent_30_days": recent_submissions
+        }
+    }
+
+
+@api_router.get("/analytics/submissions-timeline")
+async def get_submissions_timeline(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get submissions grouped by date (last 30 days)
+    from datetime import timedelta
+    thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    
+    pipeline = [
+        {"$match": {"created_at": {"$gte": thirty_days_ago}}},
+        {
+            "$group": {
+                "_id": {"$substr": ["$created_at", 0, 10]},
+                "count": {"$sum": 1}
+            }
+        },
+        {"$sort": {"_id": 1}}
+    ]
+    
+    timeline = await db.submissions.aggregate(pipeline).to_list(100)
+    
+    return {"timeline": timeline}
+
+
+@api_router.get("/analytics/submissions-by-country")
+async def get_submissions_by_country(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    pipeline = [
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "user_id",
+                "foreignField": "id",
+                "as": "user"
+            }
+        },
+        {"$unwind": "$user"},
+        {
+            "$group": {
+                "_id": {
+                    "country": "$user.country",
+                    "status": "$status"
+                },
+                "count": {"$sum": 1}
+            }
+        },
+        {"$sort": {"_id.country": 1}}
+    ]
+    
+    by_country = await db.submissions.aggregate(pipeline).to_list(100)
+    
+    # Format data for frontend
+    country_data = {}
+    for item in by_country:
+        country = item["_id"]["country"] or "Unknown"
+        status = item["_id"]["status"]
+        if country not in country_data:
+            country_data[country] = {"country": country, "total": 0}
+        country_data[country][status] = item["count"]
+        country_data[country]["total"] += item["count"]
+    
+    return {"data": list(country_data.values())}
+
+
+@api_router.get("/analytics/user-engagement")
+async def get_user_engagement(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Users by nationality
+    users_by_nationality = await db.users.aggregate([
+        {"$group": {"_id": "$nationality", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}}
+    ]).to_list(100)
+    
+    # Users by gender
+    users_by_gender = await db.users.aggregate([
+        {"$group": {"_id": "$gender", "count": {"$sum": 1}}}
+    ]).to_list(100)
+    
+    # Active vs inactive users
+    active_count = await db.users.count_documents({"is_active": True})
+    inactive_count = await db.users.count_documents({"is_active": False})
+    
+    return {
+        "by_nationality": users_by_nationality,
+        "by_gender": users_by_gender,
+        "active_vs_inactive": [
+            {"name": "Active", "value": active_count},
+            {"name": "Inactive", "value": inactive_count}
+        ]
+    }
+
+
+@api_router.get("/analytics/evaluation-scores")
+async def get_evaluation_scores(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Average scores by criteria
+    evaluations = await db.evaluations.find({}, {"_id": 0, "scores": 1}).to_list(1000)
+    
+    if not evaluations:
+        return {"average_scores": [], "score_distribution": []}
+    
+    # Calculate averages
+    criteria_totals = {}
+    criteria_counts = {}
+    
+    for eval in evaluations:
+        for criterion, score in eval.get("scores", {}).items():
+            if criterion not in criteria_totals:
+                criteria_totals[criterion] = 0
+                criteria_counts[criterion] = 0
+            criteria_totals[criterion] += score
+            criteria_counts[criterion] += 1
+    
+    average_scores = [
+        {"criterion": k, "average": criteria_totals[k] / criteria_counts[k]}
+        for k in criteria_totals
+    ]
+    
+    # Score distribution (0-2, 2-4, 4-6, 6-8, 8-10)
+    score_ranges = {"0-2": 0, "2-4": 0, "4-6": 0, "6-8": 0, "8-10": 0}
+    
+    for eval in evaluations:
+        for score in eval.get("scores", {}).values():
+            if score <= 2:
+                score_ranges["0-2"] += 1
+            elif score <= 4:
+                score_ranges["2-4"] += 1
+            elif score <= 6:
+                score_ranges["4-6"] += 1
+            elif score <= 8:
+                score_ranges["6-8"] += 1
+            else:
+                score_ranges["8-10"] += 1
+    
+    score_distribution = [{"range": k, "count": v} for k, v in score_ranges.items()]
+    
+    return {
+        "average_scores": average_scores,
+        "score_distribution": score_distribution
+    }
+
+
+@api_router.get("/analytics/competition-performance")
+async def get_competition_performance(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get all competitions with submission counts
+    competitions = await db.competitions.find({}, {"_id": 0}).to_list(100)
+    
+    performance = []
+    for comp in competitions:
+        comp_id = comp["id"]
+        total_submissions = await db.submissions.count_documents({"competition_id": comp_id})
+        accepted = await db.submissions.count_documents({"competition_id": comp_id, "status": "accepted"})
+        rejected = await db.submissions.count_documents({"competition_id": comp_id, "status": "rejected"})
+        pending = await db.submissions.count_documents({"competition_id": comp_id, "status": {"$in": ["submitted", "screening"]}})
+        
+        performance.append({
+            "competition": comp.get("name_en", f"Competition {comp['year']}"),
+            "year": comp["year"],
+            "total": total_submissions,
+            "accepted": accepted,
+            "rejected": rejected,
+            "pending": pending,
+            "acceptance_rate": round((accepted / total_submissions * 100) if total_submissions > 0 else 0, 2)
+        })
+    
+    return {"performance": performance}
+
+
+@api_router.get("/analytics/top-performers")
+async def get_top_performers(current_user: User = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get top submissions by average evaluation score
+    pipeline = [
+        {
+            "$lookup": {
+                "from": "evaluations",
+                "localField": "id",
+                "foreignField": "submission_id",
+                "as": "evaluations"
+            }
+        },
+        {"$match": {"evaluations": {"$ne": []}}},
+        {
+            "$addFields": {
+                "avg_score": {
+                    "$avg": {
+                        "$map": {
+                            "input": "$evaluations",
+                            "as": "eval",
+                            "in": {"$avg": {"$objectToArray": "$$eval.scores"}}
+                        }
+                    }
+                }
+            }
+        },
+        {"$sort": {"avg_score": -1}},
+        {"$limit": 10},
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "user_id",
+                "foreignField": "id",
+                "as": "user"
+            }
+        },
+        {"$unwind": "$user"},
+        {
+            "$project": {
+                "_id": 0,
+                "title": 1,
+                "user_name": "$user.full_name",
+                "country": "$user.country",
+                "avg_score": 1
+            }
+        }
+    ]
+    
+    top_performers = await db.submissions.aggregate(pipeline).to_list(10)
+    
+    return {"top_performers": top_performers}
+
+
 # ========================= BASIC ROUTES =========================
 
 @api_router.get("/")
