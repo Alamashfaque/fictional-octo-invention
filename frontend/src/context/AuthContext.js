@@ -34,11 +34,6 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const response = await axios.post(`${API}/auth/login`, { email, password });
-    return response.data;
-  };
-
-  const verify2FA = async (email, code) => {
-    const response = await axios.post(`${API}/auth/verify-2fa`, { email, code });
     const { access_token, user } = response.data;
     setToken(access_token);
     setUser(user);
@@ -58,7 +53,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, verify2FA, register, logout, fetchUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, fetchUser }}>
       {children}
     </AuthContext.Provider>
   );
