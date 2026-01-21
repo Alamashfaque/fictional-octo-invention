@@ -271,41 +271,7 @@ async def login(credentials: UserLogin):
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account is inactive")
     
-    # Generate 2FA code
-    two_fa_code = generate_2fa_code()
-    two_fa_expiry = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
-    
-    await db.users.update_one(
-        {"id": user.id},
-        {"$set": {"two_fa_code": two_fa_code, "two_fa_expiry": two_fa_expiry}}
-    )
-    
-    await send_email_simulation(user.email, "2FA Code", f"Your 2FA code is: {two_fa_code}")
-    
-    return {"message": "2FA code sent", "requires_2fa": True, "email": user.email}
-
-
-@api_router.post("/auth/verify-2fa")
-async def verify_2fa(data: TwoFAVerify):
-    user_doc = await db.users.find_one({"email": data.email}, {"_id": 0})
-    if not user_doc:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    user = User(**user_doc)
-    
-    if not user.two_fa_code or user.two_fa_code != data.code:
-        raise HTTPException(status_code=401, detail="Invalid 2FA code")
-    
-    if user.two_fa_expiry and datetime.fromisoformat(user.two_fa_expiry) < datetime.now(timezone.utc):
-        raise HTTPException(status_code=401, detail="2FA code expired")
-    
-    # Clear 2FA code
-    await db.users.update_one(
-        {"id": user.id},
-        {"$set": {"two_fa_code": None, "two_fa_expiry": None}}
-    )
-    
-    # Generate token
+    # Generate token directly (2FA removed)
     access_token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
     
     return {
